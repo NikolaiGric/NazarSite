@@ -1,0 +1,175 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Аналитика блога{% endblock %}
+
+{% block content %}
+<h1 class="display-4 fw-bold mb-4">📊 Аналитика блога</h1>
+
+<!-- ===== СТАТИСТИКА ===== -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem;">📝</div>
+            <h2 class="fw-bold">{{ total_posts }}</h2>
+            <p class="text-muted-custom">Всего постов</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem;">💬</div>
+            <h2 class="fw-bold">{{ total_comments }}</h2>
+            <p class="text-muted-custom">Всего комментариев</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem;">⭐</div>
+            <h2 class="fw-bold">{{ avg_rating }}</h2>
+            <p class="text-muted-custom">Средний рейтинг</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <div style="font-size: 2.5rem;">👥</div>
+            <h2 class="fw-bold">{{ top_authors|length }}</h2>
+            <p class="text-muted-custom">Топ авторов</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== ФИЛЬТРЫ ===== -->
+<div class="glass-card mb-4">
+    <h5 class="fw-bold mb-3">🔍 Фильтры</h5>
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Поиск</label>
+            <input type="text" name="search" class="form-control" placeholder="Заголовок или текст" value="{{ search }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Категория</label>
+            <select name="category" class="form-select">
+                <option value="">Все</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Рейтинг ≥</label>
+            <input type="number" name="min_rating" class="form-control" placeholder="0" value="{{ min_rating }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Комментариев ≥</label>
+            <input type="number" name="min_comments" class="form-control" placeholder="0" value="{{ min_comments }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Сортировка</label>
+            <select name="sort" class="form-select">
+                <option value="-rating" {% if sort == "-rating" %}selected{% endif %}>По рейтингу ↓</option>
+                <option value="rating" {% if sort == "rating" %}selected{% endif %}>По рейтингу ↑</option>
+                <option value="-created_at" {% if sort == "-created_at" %}selected{% endif %}>Новые</option>
+                <option value="created_at" {% if sort == "created_at" %}selected{% endif %}>Старые</option>
+                <option value="-views_count" {% if sort == "-views_count" %}selected{% endif %}>По просмотрам</option>
+            </select>
+        </div>
+        <div class="col-12 mt-3">
+            <button type="submit" class="btn btn-primary-custom">Применить</button>
+            <a href="?" class="btn btn-outline-light">Очистить</a>
+        </div>
+    </form>
+</div>
+
+<!-- ===== РЕЗУЛЬТАТЫ ===== -->
+<div class="glass-card mb-4">
+    <p class="text-muted-custom"><strong>Найдено постов: {{ posts|length }}</strong></p>
+</div>
+
+<!-- ===== ТАБЛИЦА ПОСТОВ ===== -->
+<h2 class="fw-bold mt-4">🏆 Список постов</h2>
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Заголовок</th>
+                    <th>Автор</th>
+                    <th>Категория</th>
+                    <th>⭐ Рейтинг</th>
+                    <th>💬 Комментариев</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ post.title }}</strong></td>
+                        <td>{{ post.author }}</td>
+                        <td>{{ post.category.name|default:"Без категории" }}</td>
+                        <td>⭐ {{ post.rating }}</td>
+                        <td>💬 {{ post.comment_count }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted">Нет постов</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== ТОП АВТОРОВ ===== -->
+<h2 class="fw-bold mt-4">👥 Топ авторов</h2>
+<div class="glass-card">
+    <ol>
+        {% for author in top_authors %}
+            <li><strong>{{ author.author }}</strong> — {{ author.post_count }} постов (средний рейтинг: {{ author.avg_rating|floatformat:1 }})</li>
+        {% empty %}
+            <li class="text-muted">Нет авторов</li>
+        {% endfor %}
+    </ol>
+</div>
+
+<!-- ===== КАТЕГОРИИ ===== -->
+<h2 class="fw-bold mt-4">📂 Категории</h2>
+<div class="glass-card">
+    <ul>
+        {% for category in categories %}
+            <li><strong>{{ category.name }}</strong> — {{ category.post_count }} постов (средний рейтинг: {{ category.avg_rating|floatformat:1 }})</li>
+        {% empty %}
+            <li class="text-muted">Нет категорий</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- ===== ПОПУЛЯРНЫЕ ТЕГИ ===== -->
+<h2 class="fw-bold mt-4">🏷️ Популярные теги</h2>
+<div class="glass-card">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% for tag in popular_tags %}
+            <span style="background: rgba(108,60,225,0.2); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(108,60,225,0.3);">
+                #{{ tag.name }} ({{ tag.post_count }})
+            </span>
+        {% empty %}
+            <span class="text-muted">Нет тегов</span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ===== ПОСЛЕДНИЕ КОММЕНТАРИИ ===== -->
+<h2 class="fw-bold mt-4">💬 Последние комментарии</h2>
+<div class="glass-card">
+    {% for comment in recent_comments %}
+        <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 10px 0;">
+            <strong>{{ comment.author }}</strong> (оценка: {{ comment.rating }}/5)
+            <br>
+            К посту: <em>{{ comment.post.title }}</em>
+            <br>
+            <small class="text-muted-custom">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+        </div>
+    {% empty %}
+        <p class="text-muted">Нет комментариев</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Главная — Next Level{% endblock %}
+
+{% block content %}
+<div class="row align-items-center animate-on-load">
+    <div class="col-lg-6">
+        <h1 class="display-3 fw-bold mb-3">
+            Стань <span style="background: linear-gradient(135deg, #6C3CE1, #00D4FF); -webkit-background-clip: text; background-clip: text; color: transparent;">лучше</span><br>каждый день
+        </h1>
+        <p class="lead text-muted-custom mb-4" style="font-size: 1.2rem;">
+            Трекинг привычек, постановка целей и блог — всё в одном месте.
+        </p>
+        <a href="/register/" class="btn btn-primary-custom btn-lg">
+            <i class="fas fa-rocket me-2"></i> Начать
+        </a>
+    </div>
+    <div class="col-lg-6 text-center">
+        <div style="font-size: 8rem;">🚀</div>
+    </div>
+</div>
+
+<!-- ПОПУЛЯРНЫЕ ПОСТЫ -->
+{% if popular_posts %}
+<div class="row mt-5 animate-on-load">
+    <div class="col-12">
+        <h3 class="fw-bold mb-3"><i class="fas fa-fire" style="color: #FF6B6B;"></i> Популярные посты</h3>
+        <div class="row g-3">
+            {% for post in popular_posts %}
+                <div class="col-md-4">
+                    <div class="glass-card">
+                        <a href="/post/{{ post.id }}/" style="text-decoration: none; color: inherit;">
+                            <h5>{{ post.title }}</h5>
+                            <small class="text-muted-custom">👁️ {{ post.views_count }} просмотров</small>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Редактировать проект{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="glass-card">
+            <h1 class="display-5 fw-bold mb-4"><i class="fas fa-edit me-2" style="color: var(--secondary);"></i> Редактировать проект</h1>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="title" class="form-control" value="{{ project.title }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea name="description" class="form-control" rows="5" required>{{ project.description }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Изображение</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                    {% if project.image %}
+                        <small class="text-muted-custom">Текущее: {{ project.image.name }}</small>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ссылка на GitHub</label>
+                    <input type="url" name="github_link" class="form-control" value="{{ project.github_link }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ссылка на демо</label>
+                    <input type="url" name="demo_link" class="form-control" value="{{ project.demo_link }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Технологии (через пробел)</label>
+                    <input type="text" name="tech_stack" class="form-control" value="{{ project.tech_stack }}">
+                </div>
+                <button type="submit" class="btn btn-warning">Обновить</button>
+                <a href="/projects/" class="btn btn-outline-light">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

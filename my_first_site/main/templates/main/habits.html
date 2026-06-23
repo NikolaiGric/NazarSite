@@ -1,0 +1,91 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Привычки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-4 fw-bold">
+                    <i class="fas fa-fire" style="color: var(--secondary);"></i> Привычки
+                </h1>
+                <p class="text-muted-custom">Формируй полезные привычки</p>
+            </div>
+            <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+                <i class="fas fa-plus me-2"></i> Добавить
+            </button>
+        </div>
+
+        <div class="row g-3">
+            {% for habit in habits %}
+                <div class="col-md-6">
+                    <div class="glass-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <span style="font-size: 2.5rem;">{{ habit.icon }}</span>
+                            <h5 class="mb-0 fw-bold">{{ habit.name }}</h5>
+                            <small class="text-muted-custom">
+                                🔥 {{ habit.streak }} дней подряд
+                            </small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{% url 'toggle_habit' habit.id %}" 
+                               class="btn {% if habit.completed_today %}btn-success{% else %}btn-outline-light{% endif %}"
+                               style="border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                                {% if habit.completed_today %}
+                                    <i class="fas fa-check"></i>
+                                {% else %}
+                                    <i class="far fa-circle"></i>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'delete_habit' habit.id %}" 
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Удалить привычку?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="glass-card text-center py-5">
+                        <div style="font-size: 4rem;">📭</div>
+                        <h3 class="mt-3">Нет привычек</h3>
+                        <button class="btn btn-primary-custom mt-2" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+                            <i class="fas fa-plus me-2"></i> Добавить привычку
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addHabitModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="background: var(--dark); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">➕ Новая привычка</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="name" class="form-control" placeholder="Читать 30 минут" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Иконка</label>
+                        <input type="text" name="icon" class="form-control" placeholder="🔥" value="🔥">
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary-custom">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

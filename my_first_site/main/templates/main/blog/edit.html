@@ -1,0 +1,26 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Редактировать пост{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="glass-card">
+            <h2 class="fw-bold mb-4">✏️ Редактировать пост</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Заголовок</label>
+                    <input type="text" name="title" class="form-control" value="{{ post.title }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Содержание</label>
+                    <textarea name="content" class="form-control" rows="10" required>{{ post.content }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary-custom">💾 Сохранить</button>
+                <a href="/blog/" class="btn btn-outline-light">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
